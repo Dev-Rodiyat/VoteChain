@@ -1,171 +1,153 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from 'react';
+import { ChevronRight, Shield, Coins, Users, Zap, ArrowRight, Vote, Wallet, Trophy } from 'lucide-react';
 
 const Home = () => {
-  const [isVisible, setIsVisible] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const navigate = useNavigate()
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     setIsVisible(true);
-
     const handleMouseMove = (e) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
-
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  const FloatingOrb = ({ delay = 0, size = 'w-4 h-4' }) => (
+    <div 
+      className={`${size} bg-gradient-to-r from-purple-400 to-cyan-400 rounded-full blur-sm absolute animate-pulse opacity-20`}
+      style={{
+        animation: `float 6s ease-in-out infinite ${delay}s`,
+        transform: `translate(${mousePosition.x * 0.02}px, ${mousePosition.y * 0.02}px)`
+      }}
+    />
+  );
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white pt-20 relative overflow-hidden">
-
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white overflow-hidden relative">
+      {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden">
-        <div
-          className="absolute w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"
-          style={{
-            left: mousePosition.x * 0.02 + 'px',
-            top: mousePosition.y * 0.02 + 'px',
-          }}
-        />
-        <div className="absolute top-1/4 right-1/4 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-bounce" style={{ animationDuration: '3s' }} />
-        <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+        <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style={{ animationDelay: '4s' }}></div>
+        
+        {/* Floating Orbs */}
+        <FloatingOrb delay={0} size="w-2 h-2" />
+        <FloatingOrb delay={1} size="w-3 h-3" />
+        <FloatingOrb delay={2} size="w-1 h-1" />
       </div>
 
-      <div className="absolute inset-0">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-blue-400/30 rounded-full animate-ping"
-            style={{
-              left: Math.random() * 100 + '%',
-              top: Math.random() * 100 + '%',
-              animationDelay: Math.random() * 3 + 's',
-              animationDuration: (2 + Math.random() * 2) + 's'
-            }}
-          />
-        ))}
-      </div>
+      {/* Hero Section */}
+      <section className="relative z-10 min-h-screen flex items-center justify-center px-4">
+        <div className={`text-center transform transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-lg border border-white/20 rounded-full px-4 py-2 mb-6 hover:bg-white/20 transition-all duration-300 group">
+            <Zap className="w-4 h-4 text-yellow-400" />
+            <span className="text-sm font-medium">Web3 Voting Revolution</span>
+            <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </div>
 
-      <section className={`max-w-7xl mx-auto py-16 pb-4 flex flex-col items-center text-center relative z-10 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-        <div className="relative">
-          <h1 className="text-5xl md:text-7xl font-black mb-6 bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent animate-pulse">
-            Welcome to NetFi
+          {/* Main Heading */}
+          <h1 className="text-6xl md:text-8xl font-black mb-6 leading-tight">
+            <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent animate-pulse">
+              Vote
+            </span>
+            <span className="text-white">Chain</span>
           </h1>
-          <div className="absolute -inset-4 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-3xl blur-xl animate-pulse" />
-        </div>
 
-        <p className={`text-xl md:text-2xl text-slate-300 mb-12 max-w-3xl leading-relaxed transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}>
-          Analyze DeFi tokens in real-time with cutting-edge analytics. Track liquidity, volume, holders, and performance across the entire Ethereum ecosystem.
-        </p>
+          {/* Subtitle */}
+          <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed">
+            The future of governance is here. Connect, vote, earn rewards, and shape the decentralized world with every decision.
+          </p>
 
-        <div className="flex gap-4 sm:flex-row flex-col">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="group relative bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-10 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 transform hover:scale-110 hover:shadow-2xl hover:shadow-purple-500/30 cursor-pointer"
-          >
-            <span className="relative z-10">Launch Dashboard</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-40 group-hover:opacity-80 transition-opacity duration-300" />
-          </button>
-
-          <button
-            onClick={() => navigate('/about')}
-            className="group relative bg-slate-800/50 hover:bg-slate-700/50 text-white px-10 py-4 rounded-2xl text-lg font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-blue-500/20 cursor-pointer border border-white/10"
-          >
-            <span className="relative z-10">Learn more</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl blur opacity-20 group-hover:opacity-50 transition-opacity duration-300" />
-          </button>
-        </div>
-      </section>
-
-      <section className="relative z-10 py-16 px-6">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-800/50 to-transparent" />
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          {[
-            {
-              title: "Token Insights",
-              desc: "Get instant access to token prices, liquidity, volume and market cap with real-time updates.",
-              icon: "📊",
-              gradient: "from-blue-500/20 to-cyan-500/20"
-            },
-            {
-              title: "DeFi Analytics",
-              desc: "Dive deep into on-chain DeFi data including TVL, DEX activity, and comprehensive swap volumes.",
-              icon: "🔍",
-              gradient: "from-purple-500/20 to-pink-500/20"
-            },
-            {
-              title: "Wallet Lookup",
-              desc: "Instantly check any wallet's complete token portfolio and total value with detailed breakdowns.",
-              icon: "💼",
-              gradient: "from-emerald-500/20 to-teal-500/20"
-            },
-          ].map(({ title, desc, icon, gradient }, index) => (
-            <div
-              key={title}
-              className={`group relative bg-gradient-to-br ${gradient} backdrop-blur-sm p-8 rounded-3xl border border-white/10 hover:border-white/20 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/10 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-              style={{ animationDelay: `${index * 200}ms` }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative z-10">
-                <div className="text-4xl mb-4 transform group-hover:scale-110 transition-transform duration-300">{icon}</div>
-                <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-blue-300 transition-colors duration-300">{title}</h3>
-                <p className="text-slate-300 text-base leading-relaxed">{desc}</p>
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button className="group relative overflow-hidden bg-gradient-to-r from-purple-600 to-cyan-600 px-8 py-4 rounded-2xl font-semibold text-lg shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:scale-105">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="relative flex items-center gap-2">
+                <Vote className="w-5 h-5" />
+                Start Voting
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </div>
+            </button>
+            
+            <button className="group bg-white/10 backdrop-blur-lg border border-white/20 px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-white/20 transition-all duration-300 hover:scale-105">
+              <div className="flex items-center gap-2">
+                <Wallet className="w-5 h-5" />
+                Connect Wallet
+              </div>
+            </button>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-8 mt-16 max-w-md mx-auto">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-cyan-400">10K+</div>
+              <div className="text-sm text-gray-400">Active Voters</div>
             </div>
-          ))}
+            <div className="text-center">
+              <div className="text-3xl font-bold text-purple-400">500+</div>
+              <div className="text-sm text-gray-400">Proposals</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-pink-400">$2M+</div>
+              <div className="text-sm text-gray-400">Rewards Earned</div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="relative z-10 py-16 px-6">
+      {/* How It Works */}
+      <section className="relative z-10 py-24 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-black mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
               How It Works
             </h2>
-            <p className="text-slate-300 text-xl max-w-2xl mx-auto">
-              Get started with NetFi in 3 simple steps - no wallet connection required, just pure analytics power.
-            </p>
+            <p className="text-xl text-gray-400">Three simple steps to join the governance revolution</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                step: "1",
-                title: "Search a Token",
-                desc: "Enter any token symbol or contract address to instantly retrieve comprehensive DeFi data from the Ethereum blockchain.",
-                color: "blue"
+                icon: Wallet,
+                title: "Connect Wallet",
+                description: "Seamlessly connect your MetaMask or any Web3 wallet with military-grade security.",
+                color: "from-purple-500 to-pink-500",
+                delay: "0s"
               },
               {
-                step: "2",
-                title: "Analyze Key Metrics",
-                desc: "View real-time analytics including price movements, liquidity pools, trading volume, holder distribution, and transaction history.",
-                color: "purple"
+                icon: Vote,
+                title: "Cast Your Vote",
+                description: "Participate in governance decisions that shape the future of decentralized systems.",
+                color: "from-cyan-500 to-blue-500",
+                delay: "0.2s"
               },
               {
-                step: "3",
-                title: "Make Informed Moves",
-                desc: "Leverage deep insights and advanced analytics to guide your next DeFi strategy with confidence and precision.",
-                color: "cyan"
-              },
-            ].map(({ step, title, desc, color }, index) => (
-              <div
-                key={step}
-                className={`relative group transition-all duration-500 hover:transform hover:scale-105 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-                style={{ animationDelay: `${600 + index * 200}ms` }}
+                icon: Trophy,
+                title: "Earn Rewards",
+                description: "Get rewarded with tokens, NFTs, and exclusive badges for active participation.",
+                color: "from-yellow-500 to-orange-500",
+                delay: "0.4s"
+              }
+            ].map((step, index) => (
+              <div 
+                key={index}
+                className="group relative"
+                style={{ animationDelay: step.delay }}
               >
-                <div className="relative bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-sm p-8 rounded-3xl border border-white/10 hover:border-white/20 transition-all duration-300 hover:shadow-2xl">
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                  <div className="relative z-10">
-                    <div className={`w-16 h-16 mx-auto bg-gradient-to-r from-${color}-500 to-${color}-600 rounded-2xl flex items-center justify-center text-white font-black text-2xl mb-6 transform group-hover:scale-110 transition-transform duration-300 shadow-lg`}>
-                      {step}
-                    </div>
-                    <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-blue-300 transition-colors duration-300">{title}</h3>
-                    <p className="text-slate-300 text-base leading-relaxed">{desc}</p>
+                <div className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-8 hover:bg-white/10 transition-all duration-500 hover:scale-105 hover:shadow-2xl">
+                  <div className={`w-16 h-16 bg-gradient-to-r ${step.color} rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform duration-300`}>
+                    <step.icon className="w-8 h-8 text-white" />
                   </div>
+                  
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-2xl font-bold text-gray-400">{index + 1}.</span>
+                    <h3 className="text-2xl font-bold">{step.title}</h3>
+                  </div>
+                  
+                  <p className="text-gray-400 leading-relaxed">{step.description}</p>
                 </div>
               </div>
             ))}
@@ -173,30 +155,82 @@ const Home = () => {
         </div>
       </section>
 
-      <section className="relative z-10 py-16 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="relative bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-cyan-600/20 backdrop-blur-sm p-12 rounded-3xl border border-white/20">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 rounded-3xl" />
-            <div className="relative z-10">
-              <h2 className="text-3xl md:text-4xl font-black mb-6 bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
-                Ready to explore the DeFi landscape?
-              </h2>
-              <p className="text-slate-300 text-lg mb-8 max-w-2xl mx-auto">
-                Join thousands of DeFi enthusiasts using NetFi for advanced token analytics and market insights.
-              </p>
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="group relative inline-block bg-gradient-to-r from-white to-slate-100 text-slate-900 font-bold px-10 py-4 rounded-2xl text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl hover:shadow-white/25 cursor-pointer"
-              >
-                <span className="relative z-10">Launch Dashboard</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="absolute -inset-1 bg-gradient-to-r from-white to-slate-200 rounded-2xl blur opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
-              </button>
-            </div>
+      {/* Features Section */}
+      <section className="relative z-10 py-24 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+              Why Choose VoteChain?
+            </h2>
+            <p className="text-xl text-gray-400">Built for the future of decentralized governance</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                icon: Shield,
+                title: "Blockchain Transparency",
+                description: "Every vote is immutably recorded on-chain, ensuring complete transparency and verifiability.",
+                gradient: "from-green-400 to-emerald-600"
+              },
+              {
+                icon: Coins,
+                title: "Real Value Rewards",
+                description: "Earn tangible rewards including tokens, NFTs, and governance power for your participation.",
+                gradient: "from-yellow-400 to-orange-600"
+              },
+              {
+                icon: Users,
+                title: "Beginner Friendly",
+                description: "Intuitive interface designed for everyone, from crypto newcomers to DeFi veterans.",
+                gradient: "from-blue-400 to-indigo-600"
+              }
+            ].map((feature, index) => (
+              <div key={index} className="group relative">
+                <div className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-8 hover:bg-white/10 transition-all duration-500 hover:scale-105">
+                  <div className={`w-16 h-16 bg-gradient-to-r ${feature.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:shadow-lg transition-all duration-300`}>
+                    <feature.icon className="w-8 h-8 text-white" />
+                  </div>
+                  
+                  <h3 className="text-2xl font-bold mb-4">{feature.title}</h3>
+                  <p className="text-gray-400 leading-relaxed">{feature.description}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
-    </main>
+
+      {/* Final CTA */}
+      <section className="relative z-10 py-24 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="bg-gradient-to-r from-purple-600/20 to-cyan-600/20 backdrop-blur-lg border border-white/20 rounded-3xl p-12">
+            <h2 className="text-5xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+              Ready to Shape the Future?
+            </h2>
+            <p className="text-xl text-gray-300 mb-8 leading-relaxed">
+              Join thousands of voters earning rewards while participating in the next generation of governance.
+            </p>
+            
+            <button className="group relative overflow-hidden bg-gradient-to-r from-purple-600 to-cyan-600 px-12 py-6 rounded-2xl font-bold text-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:scale-105">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="relative flex items-center gap-3">
+                <Zap className="w-6 h-6" />
+                Launch VoteChain
+                <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <style jsx>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-20px) rotate(180deg); }
+        }
+      `}</style>
+    </div>
   );
 };
 

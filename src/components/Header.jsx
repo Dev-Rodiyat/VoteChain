@@ -1,132 +1,209 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import MobileMenu from "./MobileMenu";
-
-const navLinks = [
-  { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
-  { label: "Dashboard", to: "/dashboard" },
-  { label: "History", to: "/history" },
-];
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Wallet, Zap, ChevronDown, Bell, User } from 'lucide-react';
 
 const Header = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const toggleMenu = () => setMenuOpen(!menuOpen);
+  const [isConnected, setIsConnected] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleNavClick = (to) => {
-    navigate(to);
-    setMenuOpen(false);
-  };
+  const navLinks = [
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about' },
+    { name: 'Vote', path: '/vote' },
+    { name: 'History', path: '/history' },
+  ];
 
-  const linkClasses = (to) =>
-    `relative px-4 py-2 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 ${
-      location.pathname === to
-        ? "text-blue-400 bg-blue-500/10 shadow-lg shadow-blue-500/20"
-        : "text-white hover:text-blue-400 hover:bg-white/5"
-    }`;
-
-  return (
-    <header
-      className={`fixed top-0 w-full z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-slate-900/80 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20"
-          : "bg-transparent"
-      }`}
+  const NavLink = ({ name, path, mobile = false }) => (
+    <a
+      href={path}
+      className={`
+        relative group transition-all duration-300
+        ${mobile 
+          ? 'block py-3 px-4 text-lg font-medium text-white hover:bg-white/10 rounded-xl' 
+          : 'text-white/80 hover:text-white font-medium'
+        }
+      `}
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 via-purple-600/5 to-cyan-600/5 opacity-0 hover:opacity-100 transition-opacity duration-500" />
-      <div className="relative max-w-7xl mx-auto px-6 py-4">
-        <div className="flex justify-between items-center">
-          <div className="relative group">
-            <h1
-              className="text-3xl font-black bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent cursor-pointer transition-all duration-300 transform group-hover:scale-105"
-              onClick={() => navigate("/")}
+      {name}
+      {!mobile && (
+        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-cyan-400 group-hover:w-full transition-all duration-300"></span>
+      )}
+    </a>
+  );
+
+  const MobileMenu = () => (
+    <div className={`fixed inset-0 z-50 transition-opacity duration-300 ${mobileOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+      <div className={`absolute top-0 right-0 h-full w-80 bg-slate-900/95 backdrop-blur-lg border-l border-white/10 transform transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                <Zap className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                VoteChain
+              </span>
+            </div>
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
             >
-              NetFi
-            </h1>
-            <div className="absolute -inset-2 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <X className="w-6 h-6" />
+            </button>
           </div>
 
-          <nav className="hidden md:flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm rounded-2xl p-2 border border-white/10">
-            {navLinks.map(({ label, to }) => (
-              <button
-                key={label}
-                onClick={() => handleNavClick(to)}
-                className={linkClasses(to)}
-              >
-                <span className="relative z-10">{label}</span>
-                {location.pathname === to && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl" />
-                )}
-              </button>
+          <nav className="space-y-2 mb-8">
+            {navLinks.map(link => (
+              <NavLink key={link.name} {...link} mobile />
             ))}
           </nav>
 
-          <button
-            onClick={toggleMenu}
-            className="md:hidden relative p-2 rounded-xl bg-slate-800/50 backdrop-blur-sm border border-white/10 text-white hover:text-blue-400 hover:bg-white/5 transition-all duration-300 transform hover:scale-105 focus:outline-none"
-          >
-            <div className="relative z-10">
-              {menuOpen ? (
-                <X
-                  size={24}
-                  className="transform rotate-0 transition-transform duration-300"
-                />
+          <div className="space-y-4">
+            <button className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white py-3 px-4 rounded-xl font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300">
+              <div className="flex items-center justify-center gap-2">
+                <Wallet className="w-5 h-5" />
+                Connect Wallet
+              </div>
+            </button>
+            
+            <div className="pt-4 border-t border-white/10">
+              <div className="flex items-center gap-3 text-sm text-white/60">
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                Network: Ethereum Mainnet
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <header className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        scrolled 
+          ? 'bg-slate-900/80 backdrop-blur-lg border-b border-white/10 shadow-2xl' 
+          : 'bg-transparent'
+      }`}>
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <a href="/" className="flex items-center gap-3 group">
+              <div className="relative">
+                <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Zap className="w-6 h-6 text-white" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+              </div>
+              <div className="hidden sm:block">
+                <span className="text-2xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+                  VoteChain
+                </span>
+                <div className="text-xs text-white/60 -mt-1">Web3 Governance</div>
+              </div>
+            </a>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-8">
+              {navLinks.map(link => (
+                <NavLink key={link.name} {...link} />
+              ))}
+            </nav>
+
+            {/* Desktop Actions */}
+            <div className="hidden lg:flex items-center gap-4">
+              {isConnected ? (
+                <div className="flex items-center gap-3">
+                  <button className="relative p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+                    <Bell className="w-5 h-5" />
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+                  </button>
+                  
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowUserMenu(!showUserMenu)}
+                      className="flex items-center gap-2 bg-white/10 backdrop-blur-lg border border-white/20 px-4 py-2 rounded-xl hover:bg-white/20 transition-all duration-300"
+                    >
+                      <div className="w-6 h-6 bg-gradient-to-r from-purple-400 to-cyan-400 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-white">0x1234...5678</span>
+                      <ChevronDown className="w-4 h-4 text-white/60" />
+                    </button>
+                    
+                    {showUserMenu && (
+                      <div className="absolute top-full right-0 mt-2 w-48 bg-slate-800/95 backdrop-blur-lg border border-white/10 rounded-xl p-2 shadow-xl">
+                        <a href="/profile" className="block px-3 py-2 text-sm text-white hover:bg-white/10 rounded-lg transition-colors">
+                          Profile
+                        </a>
+                        <a href="/settings" className="block px-3 py-2 text-sm text-white hover:bg-white/10 rounded-lg transition-colors">
+                          Settings
+                        </a>
+                        <hr className="my-2 border-white/10" />
+                        <button className="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+                          Disconnect
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
               ) : (
-                <Menu
-                  size={24}
-                  className="transform rotate-0 transition-transform duration-300"
-                />
+                <button 
+                  onClick={() => setIsConnected(true)}
+                  className="group relative overflow-hidden bg-gradient-to-r from-purple-600 to-cyan-600 px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-300 hover:scale-105"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="relative flex items-center gap-2 text-white">
+                    <Wallet className="w-5 h-5" />
+                    Connect Wallet
+                  </div>
+                </button>
               )}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-300" />
-          </button>
-        </div>
-      </div>
 
-      <div
-        className={`overflow-hidden transition-all duration-500 ease-in-out ${
-          menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <MobileMenu
-          closeMenu={toggleMenu}
-          navLinks={navLinks}
-          currentPath={location.pathname}
-          setCurrentPath={(to) => navigate(to)}
-        />
-      </div>
-
-      {scrolled && (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {[...Array(5)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-blue-400/20 rounded-full animate-ping"
-              style={{
-                left: Math.random() * 100 + "%",
-                top: "50%",
-                animationDelay: Math.random() * 2 + "s",
-                animationDuration: 1 + Math.random() + "s",
-              }}
-            />
-          ))}
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+          </div>
         </div>
-      )}
-    </header>
+
+        {/* Network Status Bar */}
+        <div className={`border-t border-white/10 bg-slate-900/50 backdrop-blur-lg transition-all duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="max-w-7xl mx-auto px-4 py-2">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-4 text-white/60">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                  <span>Ethereum Mainnet</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span>Gas: 25 gwei</span>
+                </div>
+              </div>
+              <div className="text-white/60">
+                Block: 18,234,567
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <MobileMenu />
+    </>
   );
 };
 

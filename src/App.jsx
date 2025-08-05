@@ -4,7 +4,7 @@ import Home from './pages/Home';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
 import History from './pages/History';
-import Dashboard from './pages/Dashboard';
+import Vote from './pages/Vote';
 
 export default function App() {
   return (
@@ -13,7 +13,7 @@ export default function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/vote" element={<Vote />} />
           <Route path="/history" element={<History />} />
           <Route path="*" element={<NotFound />} />
         </Route>

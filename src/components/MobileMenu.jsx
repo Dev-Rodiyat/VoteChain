@@ -1,104 +1,258 @@
-// MobileMenu.jsx
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
+import { X, Wallet, Zap, ChevronRight, Bell, User, Settings, LogOut, Globe, Shield } from 'lucide-react';
 
-const MobileMenu = ({ closeMenu, navLinks, currentPath, setCurrentPath }) => {
-  const [isVisible, setIsVisible] = useState(false);
+const MobileMenu = ({ setMobileOpen, navLinks, isOpen }) => {
+  const [isConnected, setIsConnected] = useState(false);
+  const [activeSection, setActiveSection] = useState('main');
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setIsVisible(true); // Trigger entrance animation
-  }, []);
+    if (isOpen) {
+      setMounted(true);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+      setTimeout(() => setMounted(false), 300);
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
 
-  const handleNavClick = (to) => {
-    setCurrentPath(to); // This is now the navigate function
-    closeMenu();
-  };
+  const NavLink = ({ name, path, icon: Icon, delay = 0 }) => (
+    <a
+      href={path}
+      onClick={() => setMobileOpen(false)}
+      className={`
+        group flex items-center justify-between p-4 rounded-2xl 
+        bg-white/5 backdrop-blur-sm border border-white/10 
+        hover:bg-white/10 hover:border-white/20 
+        transition-all duration-300 hover:scale-105
+        transform ${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}
+      `}
+      style={{ 
+        transitionDelay: isOpen ? `${delay}ms` : '0ms'
+      }}
+    >
+      <div className="flex items-center gap-4">
+        {Icon && (
+          <div className="w-10 h-10 bg-gradient-to-r from-purple-500/20 to-cyan-500/20 rounded-xl flex items-center justify-center group-hover:from-purple-500/30 group-hover:to-cyan-500/30 transition-colors">
+            <Icon className="w-5 h-5 text-white/70" />
+          </div>
+        )}
+        <span className="text-lg font-medium text-white group-hover:text-white transition-colors">
+          {name}
+        </span>
+      </div>
+      <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-white/70 group-hover:translate-x-1 transition-all" />
+    </a>
+  );
 
-  const linkClasses = (to, index) =>
-    `relative group block w-full text-left px-6 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:translate-x-2 hover:scale-105 ${
-      currentPath === to
-        ? "text-blue-400 bg-gradient-to-r from-blue-500/20 to-purple-500/20 shadow-lg shadow-blue-500/20"
-        : "text-white hover:text-blue-400 hover:bg-white/10"
-    }`;
-
-  return (
-    <div className="md:hidden relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl" />
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-4 right-8 w-20 h-20 bg-blue-500/10 rounded-full blur-2xl animate-pulse" />
-        <div
-          className="absolute bottom-4 left-8 w-16 h-16 bg-purple-500/10 rounded-full blur-2xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
+  const WalletSection = () => (
+    <div className={`space-y-4 transform transition-all duration-300 ${activeSection === 'wallet' ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 absolute inset-0'}`}>
+      <div className="flex items-center gap-3 mb-6">
+        <button
+          onClick={() => setActiveSection('main')}
+          className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+        >
+          <ChevronRight className="w-5 h-5 rotate-180" />
+        </button>
+        <h3 className="text-xl font-semibold text-white">Wallet</h3>
       </div>
 
-      <div className="relative z-10 px-6 py-8 space-y-2">
-        {navLinks.map(({ label, to }, index) => (
-          <div
-            key={label}
-            className={`transition-all duration-500 ${
-              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
-            style={{
-              animationDelay: `${index * 100}ms`,
-              transitionDelay: `${index * 100}ms`,
-            }}
-          >
-            <button
-              onClick={() => handleNavClick(to)}
-              className={linkClasses(to, index)}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              {currentPath === to && (
-                <div className="absolute left-2 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-gradient-to-b from-blue-400 to-purple-400 rounded-full shadow-lg shadow-blue-400/50" />
-              )}
-              <span className="relative z-10 flex items-center">
-                <span
-                  className={`transition-all duration-300 ${
-                    currentPath === to ? "ml-4" : "group-hover:ml-2"
-                  }`}
-                >
-                  {label}
-                </span>
-                <span
-                  className={`ml-auto transition-all duration-300 transform ${
-                    currentPath === to
-                      ? "opacity-100 translate-x-0 text-blue-400"
-                      : "opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-blue-400"
-                  }`}
-                >
-                  →
-                </span>
-              </span>
-              <div className="absolute inset-0 rounded-2xl overflow-hidden">
-                <div className="absolute inset-0 bg-white/10 rounded-2xl scale-0 group-active:scale-100 transition-transform duration-200" />
+      {isConnected ? (
+        <div className="space-y-4">
+          <div className="bg-gradient-to-r from-purple-600/20 to-cyan-600/20 backdrop-blur-lg border border-white/20 rounded-2xl p-4">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-400 to-cyan-400 rounded-xl flex items-center justify-center">
+                <User className="w-6 h-6 text-white" />
               </div>
+              <div>
+                <div className="text-white font-medium">0x1234...5678</div>
+                <div className="text-white/60 text-sm">Connected</div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-white/60">Balance</div>
+                <div className="text-white font-semibold">2.45 ETH</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-white/60">Votes Cast</div>
+                <div className="text-white font-semibold">127</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <button className="w-full flex items-center gap-3 p-4 text-left bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
+              <Settings className="w-5 h-5 text-white/70" />
+              <span className="text-white">Account Settings</span>
+            </button>
+            <button className="w-full flex items-center gap-3 p-4 text-left bg-white/5 border border-white/10 rounded-xl hover:bg-red-500/10 hover:border-red-500/20 transition-colors">
+              <LogOut className="w-5 h-5 text-red-400" />
+              <span className="text-red-400">Disconnect Wallet</span>
             </button>
           </div>
-        ))}
-
-        <div
-          className={`mt-8 pt-6 border-t border-white/10 transition-all duration-700 delay-500 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div className="flex items-center justify-center space-x-2">
-            <div className="w-2 h-2 bg-blue-400/60 rounded-full animate-pulse" />
-            <div
-              className="w-2 h-2 bg-purple-400/60 rounded-full animate-pulse"
-              style={{ animationDelay: "0.5s" }}
-            />
-            <div
-              className="w-2 h-2 bg-cyan-400/60 rounded-full animate-pulse"
-              style={{ animationDelay: "1s" }}
-            />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="text-center py-8">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Wallet className="w-8 h-8 text-white/70" />
+            </div>
+            <h4 className="text-xl font-semibold text-white mb-2">Connect Your Wallet</h4>
+            <p className="text-white/60 text-sm">Start participating in governance</p>
           </div>
-          <p className="text-center text-slate-400 text-sm mt-4">
-            NetFi Analytics Platform
-          </p>
+
+          <button 
+            onClick={() => setIsConnected(true)}
+            className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white py-4 px-6 rounded-2xl font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300 hover:scale-105"
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Wallet className="w-5 h-5" />
+              Connect Wallet
+            </div>
+          </button>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-cyan-400">10K+</div>
+              <div className="text-xs text-white/60">Active Users</div>
+            </div>
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-purple-400">$2M+</div>
+              <div className="text-xs text-white/60">Rewards Paid</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  if (!mounted && !isOpen) return null;
+
+  return (
+    <div className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+        onClick={() => setMobileOpen(false)} 
+      />
+      
+      {/* Menu Panel */}
+      <div className={`absolute top-0 right-0 h-full w-full max-w-sm bg-slate-900/95 backdrop-blur-xl border-l border-white/10 transform transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+        
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl flex items-center justify-center">
+              <Zap className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                VoteChain
+              </span>
+              <div className="text-xs text-white/60 -mt-1">Web3 Governance</div>
+            </div>
+          </div>
+          
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="relative">
+            {/* Main Menu */}
+            <div className={`space-y-3 transform transition-all duration-300 ${activeSection === 'main' ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 absolute inset-0'}`}>
+              {navLinks.map((link, index) => (
+                <NavLink 
+                  key={link.name} 
+                  name={link.name} 
+                  path={link.path}
+                  delay={index * 100}
+                />
+              ))}
+              
+              {/* Wallet Button */}
+              <button
+                onClick={() => setActiveSection('wallet')}
+                className={`
+                  w-full group flex items-center justify-between p-4 rounded-2xl 
+                  bg-gradient-to-r from-purple-600/20 to-cyan-600/20 
+                  backdrop-blur-sm border border-white/20 
+                  hover:from-purple-600/30 hover:to-cyan-600/30 hover:border-white/30
+                  transition-all duration-300 hover:scale-105
+                  transform ${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}
+                `}
+                style={{ 
+                  transitionDelay: isOpen ? `${navLinks.length * 100}ms` : '0ms'
+                }}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                    <Wallet className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="text-left">
+                    <span className="text-lg font-medium text-white block">
+                      {isConnected ? 'Wallet' : 'Connect Wallet'}
+                    </span>
+                    {isConnected && (
+                      <span className="text-sm text-white/60">0x1234...5678</span>
+                    )}
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/70 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+
+            {/* Wallet Section */}
+            <WalletSection />
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="p-6 border-t border-white/10 space-y-4">
+          {/* Network Status */}
+          <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                <span className="text-sm font-medium text-white">Network Status</span>
+              </div>
+              <Globe className="w-4 h-4 text-white/60" />
+            </div>
+            <div className="text-xs text-white/60 space-y-1">
+              <div className="flex justify-between">
+                <span>Ethereum Mainnet</span>
+                <span className="text-green-400">Online</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Gas Price</span>
+                <span>25 gwei</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="grid grid-cols-2 gap-3">
+            <button className="flex items-center justify-center gap-2 p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
+              <Bell className="w-4 h-4 text-white/70" />
+              <span className="text-sm text-white">Alerts</span>
+            </button>
+            <button className="flex items-center justify-center gap-2 p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
+              <Shield className="w-4 h-4 text-white/70" />
+              <span className="text-sm text-white">Security</span>
+            </button>
+          </div>
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-slate-900/50 to-transparent pointer-events-none" />
     </div>
   );
 };

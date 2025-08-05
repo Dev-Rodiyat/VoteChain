@@ -69,4 +69,4 @@ const TokenSearchBar = ({ onSearch, loading }) => {
   );
 };
 
-export default TokenSearchBar;
+export default TokenSearchBar; 
